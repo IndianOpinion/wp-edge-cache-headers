@@ -4,6 +4,10 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+### Changed
+
+- Tests: the wall-clock budget checks (decision median and p99, per-request hook time) moved to a `benchmark` PHPUnit group that the default suite excludes, so `composer test` no longer fails at random on a loaded machine. Run them with the new `composer bench` script. The zero-database-query check stays in the default suite. ([#9](https://github.com/IndianOpinion/wp-edge-cache-headers/issues/9))
+
 ## [0.1.0] - 2026-11-11
 
 ### Added

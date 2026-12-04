@@ -25,6 +25,12 @@ composer stan   # PHPStan level 8 with WordPress stubs
 composer test   # PHPUnit 10
 ```
 
+The wall-clock checks of the performance budget (PRD section 9) are in the PHPUnit `benchmark` group, which `composer test` leaves out because timings on a loaded or shared machine are noise. If you touch the decision path or the hooks, run them on a quiet machine:
+
+```sh
+composer bench  # PHPUnit benchmark group: median and p99 decision time, per-request hook time
+```
+
 `php examples/standalone-engine.php` must also run without Composer's autoloader.
 
 ## Where things go
