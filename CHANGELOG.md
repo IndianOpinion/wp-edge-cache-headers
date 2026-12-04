@@ -4,6 +4,10 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+### Fixed
+
+- README: the Composer install now adds the GitHub repository as a `vcs` entry with `"no-api": true` before `composer require`, because the package is not on Packagist yet; the bare command failed. ([#6](https://github.com/IndianOpinion/wp-edge-cache-headers/issues/6))
+
 ## [0.1.0] - 2026-11-11
 
 ### Added

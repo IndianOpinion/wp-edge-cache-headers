@@ -43,9 +43,27 @@ The plugin guards against loading twice, so a normal and a must-use copy cannot 
 
 ### With Composer
 
+The package is not on Packagist yet (the listing is pending), so a bare `composer require` cannot find it. Add the GitHub repository first, then require it:
+
 ```sh
+composer config repositories.wp-edge-cache-headers '{"type": "vcs", "url": "https://github.com/IndianOpinion/wp-edge-cache-headers", "no-api": true}'
 composer require indianopinion/wp-edge-cache-headers
 ```
+
+That writes this entry to your `composer.json` (you can also add it by hand):
+
+```json
+"repositories": [
+    {
+        "name": "wp-edge-cache-headers",
+        "type": "vcs",
+        "url": "https://github.com/IndianOpinion/wp-edge-cache-headers",
+        "no-api": true
+    }
+]
+```
+
+`"no-api": true` makes Composer clone the repository over HTTPS instead of calling the GitHub API, so it works without a GitHub token. Without it, an anonymous install fails once GitHub's limit of 60 API calls an hour is used up. The plugin has no runtime dependencies, so nothing else needs a repository entry. Once the package is on Packagist, the repository entry can go.
 
 With `composer/installers` the package lands in `wp-content/plugins/`. Without Composer, `require 'autoload.php';` is all the engine needs (see [`examples/standalone-engine.php`](examples/standalone-engine.php)).
 
