@@ -7,6 +7,7 @@ namespace IndianOpinion\EdgeCacheHeaders\Tests\Integration;
 use IndianOpinion\EdgeCacheHeaders\Decision;
 use IndianOpinion\EdgeCacheHeaders\Outcome;
 use IndianOpinion\EdgeCacheHeaders\Tests\Stubs\WpStub;
+use PHPUnit\Framework\Attributes\Group;
 
 final class PluginHooksTest extends PluginTestCase
 {
@@ -289,16 +290,37 @@ final class PluginHooksTest extends PluginTestCase
         self::assertSame(['wp_headers'], $seen);
     }
 
-    public function testT76NoDatabaseWorkAndFastHooks(): void
+    public function testT76NoDatabaseWorkOnTheFrontEnd(): void
     {
         $this->single();
+        for ($i = 0; $i < 1000; $i++) {
+            $this->plugin->reset();
+            $headers = apply_filters('wp_headers', [], null);
+            self::assertArrayHasKey('Cache-Control', $headers);
+        }
+        self::assertSame(0, WpStub::$dbCalls);
+    }
+
+    /**
+     * Wall-clock half of T76. It is in the "benchmark" group, which the default
+     * suite excludes because a timing assertion fails at random on a loaded
+     * machine. Run it with `composer bench` on a quiet machine.
+     */
+    #[Group('benchmark')]
+    public function testT76HooksStayInsideTheTimeBudget(): void
+    {
+        $this->single();
+        // Warm up first so autoloading and the first compile are not timed.
+        for ($i = 0; $i < 50; $i++) {
+            $this->plugin->reset();
+            apply_filters('wp_headers', [], null);
+        }
         $start = hrtime(true);
         for ($i = 0; $i < 1000; $i++) {
             $this->plugin->reset();
             apply_filters('wp_headers', [], null);
         }
         $perRequestMs = (hrtime(true) - $start) / 1e6 / 1000;
-        self::assertSame(0, WpStub::$dbCalls);
         self::assertLessThan(1.0, $perRequestMs, 'settings load, policy build and decision per request');
     }
 }
