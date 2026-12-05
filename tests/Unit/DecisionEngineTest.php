@@ -12,6 +12,7 @@ use IndianOpinion\EdgeCacheHeaders\Policy;
 use IndianOpinion\EdgeCacheHeaders\Profile;
 use IndianOpinion\EdgeCacheHeaders\RequestFacts;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\TestCase;
 
 final class DecisionEngineTest extends TestCase
@@ -679,13 +680,25 @@ final class DecisionEngineTest extends TestCase
         self::assertNull($d->header('X-Evil'));
     }
 
+    /**
+     * Wall-clock check of the PRD section 9 budget. It is in the "benchmark"
+     * group, which the default suite excludes: on a loaded or shared machine the
+     * scheduler, not the engine, decides how long a batch takes, so a timing
+     * assertion there fails at random. Run it with `composer bench` on a quiet
+     * machine.
+     */
+    #[Group('benchmark')]
     public function testBenchmarkStaysInsideBudget(): void
     {
         $engine = new DecisionEngine();
         $policy = new Policy();
         $facts = new RequestFacts(...self::POST + ['cookieNames' => ['_ga', '_gid'], 'queryArgNames' => ['utm_source']]);
+        // Warm up first so autoloading and the first compile are not timed.
+        for ($i = 0; $i < 200; $i++) {
+            $engine->decide($facts, $policy);
+        }
         // Time batches of 100 decisions and take percentiles over batch means, so a
-        // single preemption on a busy CI runner does not count as a slow decision.
+        // single preemption does not count as a slow decision.
         $means = [];
         for ($batch = 0; $batch < 100; $batch++) {
             $start = hrtime(true);

@@ -400,6 +400,7 @@ Why busy is not shorter than steady: at about 80 posts an hour a 60 s TTL bought
 - No file reads after load, no remote calls, no output buffering by default.
 - Memory under 200 KB.
 - The explain tool and settings page may do more work; they run only for administrators.
+- The timing figures are checked by `composer bench` (the `benchmark` PHPUnit group) on a quiet machine. The default test suite and CI do not assert wall-clock times, because on a loaded or shared runner the scheduler decides how long a batch takes, not the engine. The zero-database-query rule is deterministic and stays in the default suite.
 
 ## 10. Compatibility
 
@@ -499,7 +500,7 @@ Tests run under PHPUnit 10 against a stub layer for WordPress functions and a fa
 | T73 | C82 | Disabled by constant: no headers anywhere; explain says disabled. |
 | T74 | section 7 | Posts per hour 0.5, 5, 25 select quiet, steady, busy; each type's TTL matches the table. |
 | T75 | section 6 | Uninstall removes the site option on every site and the network option, and nothing else. |
-| T76 | section 9 | Benchmark: 10,000 decisions over a stubbed request stay under the budget; zero stubbed database calls. |
+| T76 | section 9 | Zero stubbed database calls over 1,000 front-end requests (default suite). Benchmark: 10,000 decisions over a stubbed request stay under the budget (`benchmark` group, run with `composer bench`). |
 | T77 | C84 | Documented manual check: page served by a page-cache plugin lacks the headers; README FAQ entry exists. |
 | T78 | C74, C76 | Documented manual check on a test stack: anonymous post gets nginx HIT on the second request and `cf-cache-status: HIT` within the TTL; a logged-in request gets BYPASS at both. |
 
