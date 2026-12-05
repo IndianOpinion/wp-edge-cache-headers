@@ -43,11 +43,48 @@ The plugin guards against loading twice, so a normal and a must-use copy cannot 
 
 ### With Composer
 
+The package is not on Packagist yet; the listing is pending. Until it is, tell Composer where the repository is. The package type is `wordpress-plugin`, and Composer puts such a package in `vendor/`, where WordPress never loads it, unless the project uses [`composer/installers`](https://github.com/composer/installers). This package does not pull that in, so the project has to. Run these where your `composer.json` is (run `composer init` first if there is none):
+
 ```sh
+composer config repositories.wp-edge-cache-headers '{"type": "vcs", "url": "https://github.com/IndianOpinion/wp-edge-cache-headers", "no-api": true}'
+composer config allow-plugins.composer/installers true
+composer require composer/installers
 composer require indianopinion/wp-edge-cache-headers
 ```
 
-With `composer/installers` the package lands in `wp-content/plugins/`. Without Composer, `require 'autoload.php';` is all the engine needs (see [`examples/standalone-engine.php`](examples/standalone-engine.php)).
+- `allow-plugins`: `composer/installers` is a Composer plugin, and Composer 2.2 and later refuse to run a plugin that `allow-plugins` does not list. Without that line, `composer require composer/installers` stops with "blocked by your allow-plugins config" when it cannot ask (CI, scripts, `--no-interaction`).
+- Where the plugin lands: `composer/installers` puts it in `wp-content/plugins/wp-edge-cache-headers/` relative to `composer.json`. That is your site's plugins folder only when `composer.json` sits in the WordPress root (next to `wp-config.php`). If it sits elsewhere, say where the plugins folder is **before** requiring the plugin, with the path relative to `composer.json`, for example for WordPress in `web/`:
+
+  ```sh
+  composer config --json extra.installer-paths '{"web/wp-content/plugins/{$name}/": ["type:wordpress-plugin"]}'
+  ```
+
+  Bedrock and similar projects already set `installer-paths` and allow the plugin, so there only the first and last commands are needed.
+- `"no-api": true` makes Composer read the repository with git over HTTPS instead of the GitHub API. A plain `vcs` entry reads every branch and tag through the API, which allows anonymous callers 60 requests an hour, so it often fails without a GitHub token on shared machines and CI runners. With `no-api`, no token is needed, but the machine running Composer needs `git`.
+
+With `composer.json` in the WordPress root, that adds entries like these to it (Composer 2.11 writes `repositories` as a list; older Composer versions may write it as an object keyed by name, and both forms work):
+
+```json
+{
+    "require": {
+        "composer/installers": "^2.3",
+        "indianopinion/wp-edge-cache-headers": "^0.1.0"
+    },
+    "repositories": [{
+        "name": "wp-edge-cache-headers",
+        "type": "vcs",
+        "url": "https://github.com/IndianOpinion/wp-edge-cache-headers",
+        "no-api": true
+    }],
+    "config": {
+        "allow-plugins": {
+            "composer/installers": true
+        }
+    }
+}
+```
+
+and the plugin in `wp-content/plugins/wp-edge-cache-headers/`. Activate it there as usual. The plugin has no runtime dependencies and carries its own autoloader, so nothing else needs a repository entry. When the Packagist listing is live, the repository entry can go. Without Composer, `require 'autoload.php';` is all the engine needs (see [`examples/standalone-engine.php`](examples/standalone-engine.php)).
 
 ## Quick start
 
