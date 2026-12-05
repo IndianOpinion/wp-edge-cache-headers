@@ -15,6 +15,12 @@
             <directory>tests/Integration</directory>
         </testsuite>
     </testsuites>
+    <!-- Timing checks are flaky on loaded machines; run them with `composer bench`. -->
+    <groups>
+        <exclude>
+            <group>benchmark</group>
+        </exclude>
+    </groups>
     <source>
         <include>
             <directory>src</directory>

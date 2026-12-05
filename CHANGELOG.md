@@ -4,6 +4,10 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+### Changed
+
+- Tests: the wall-clock budget checks (decision median and p99, per-request hook time) moved to a `benchmark` PHPUnit group that the default suite excludes, so `composer test` no longer fails at random on a loaded machine. Run them with the new `composer bench` script. The zero-database-query check stays in the default suite. ([#9](https://github.com/IndianOpinion/wp-edge-cache-headers/issues/9))
+
 ### Fixed
 
 - README: the Composer install now works while the Packagist listing is pending. It adds the GitHub repository as a `vcs` source with `"no-api": true`, so no GitHub token is needed, and gives the steps that put the plugin in the site's plugins folder rather than `vendor/`: allowing and requiring `composer/installers`, and `installer-paths` when `composer.json` is not in the WordPress root. ([#6](https://github.com/IndianOpinion/wp-edge-cache-headers/issues/6))

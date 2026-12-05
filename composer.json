@@ -34,7 +34,8 @@
         "lint": "find src tests examples wp-edge-cache-headers.php uninstall.php autoload.php -name '*.php' -not -path 'tests/stubs/*' -print0 | xargs -0 -n1 php -l",
         "cs": "phpcs",
         "stan": "phpstan analyse --no-progress --memory-limit=1G",
-        "test": "phpunit"
+        "test": "phpunit",
+        "bench": "phpunit --group benchmark"
     },
     "config": {
         "sort-packages": true,
