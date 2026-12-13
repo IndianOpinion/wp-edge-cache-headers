@@ -264,6 +264,42 @@ final class ExplainTest extends PluginTestCase
         self::assertStringNotContainsString($m[0], (string) json_encode($stored));
     }
 
+    public function testTokenRefusesUnknownFlagsAndRotatesNothing(): void
+    {
+        $this->cli('token');
+        $before = get_option(Settings::OPTION);
+        WpStub::$output = [];
+        WpStub::$haltCode = null;
+        [$code, $out] = $this->cli('token', [], ['dry-run' => true]);
+        self::assertSame(1, $code);
+        self::assertStringContainsString('unknown --dry-run parameter', $out);
+        self::assertDoesNotMatchRegularExpression('/^[a-f0-9]{64}$/m', $out);
+        self::assertSame($before, get_option(Settings::OPTION), 'the stored hash is unchanged');
+    }
+
+    public function testSubcommandsWithoutOptionsRefuseUnknownFlags(): void
+    {
+        $checked = [];
+        foreach ((new \ReflectionClass(Command::class))->getMethods(\ReflectionMethod::IS_PUBLIC) as $method) {
+            if ($method->isStatic() || $method->isConstructor() || str_contains((string) $method->getDocComment(), '## OPTIONS')) {
+                continue;
+            }
+            WpStub::$output = [];
+            WpStub::$haltCode = null;
+            [$code, $out] = $this->cli($method->getName(), [], ['bogus' => '1']);
+            self::assertSame(1, $code, $method->getName());
+            self::assertStringContainsString('unknown --bogus parameter', $out, $method->getName());
+            WpStub::$output = [];
+            WpStub::$haltCode = null;
+            [$code, $out] = $this->cli($method->getName(), ['extra'], []);
+            self::assertSame(1, $code, $method->getName());
+            self::assertStringContainsString('Too many positional arguments: extra', $out);
+            $checked[] = $method->getName();
+        }
+        sort($checked);
+        self::assertSame(['cloudflare', 'config', 'nginx', 'token'], $checked);
+    }
+
     public function testSuggestRate(): void
     {
         WpStub::$queryVars['__found_posts'] = 13272;

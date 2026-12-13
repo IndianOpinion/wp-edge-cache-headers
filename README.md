@@ -243,6 +243,8 @@ wp edge-cache token
 wp edge-cache suggest-rate [--days=7] [--post-type=post] [--apply]
 ```
 
+`config`, `nginx`, `cloudflare` and `token` take no options. Any flag or extra argument is a parameter error (exit 1); `token` has no dry run, so a mistyped flag never rotates the token.
+
 `explain` exits 0 when the decision was shown (and, with `--live`, matched), 1 on a live mismatch, 2 on an error such as a URL on a foreign host. If the live request cannot be made (some hosts block loopback requests), it falls back to the simulation and says so.
 
 ## How it works
