@@ -119,6 +119,15 @@ final class ExplainTest extends PluginTestCase
         self::assertSame('page', $explainer->explain('https://example.com/about/', new ExplainOptions())->decision->type);
     }
 
+    public function testHeaderOptionThroughTheCommand(): void
+    {
+        [$code, $out] = $this->cli('explain', ['https://example.com/hello-world/'], ['header' => 'Authorization: Bearer x']);
+        self::assertSame(0, $code);
+        self::assertStringContainsString("outcome\tPRIVATE", $out);
+        self::assertStringContainsString("reasons\tauthorization", $out);
+        self::assertStringNotContainsString('Warning', $out);
+    }
+
     public function testHostHeaderCannotBeSimulated(): void
     {
         $this->expectException(ExplainFailed::class);

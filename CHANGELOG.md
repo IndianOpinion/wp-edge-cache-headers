@@ -10,6 +10,7 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ### Fixed
 
+- `wp edge-cache explain --header` works. The synopsis declared it as `--header=<name:value>`, and WP-CLI does not allow a colon in a value placeholder, so it dropped the option with a warning on every `explain` run and rejected `--header` as unknown. It is now `--header=<header>`; the value is still `name:value`. ([#16](https://github.com/IndianOpinion/wp-edge-cache-headers/issues/16))
 - README: the Composer install now works while the Packagist listing is pending. It adds the GitHub repository as a `vcs` source with `"no-api": true`, so no GitHub token is needed, and gives the steps that put the plugin in the site's plugins folder rather than `vendor/`: allowing and requiring `composer/installers`, and `installer-paths` when `composer.json` is not in the WordPress root. ([#6](https://github.com/IndianOpinion/wp-edge-cache-headers/issues/6))
 
 ## [0.1.0] - 2026-11-11
