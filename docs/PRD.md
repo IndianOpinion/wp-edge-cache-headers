@@ -326,7 +326,7 @@ Names below are the public contract. The builder may add internals but not renam
 
 ### WP-CLI (`wp edge-cache`)
 
-- `explain <url>` with `--method`, `--cookie=<name>` (repeatable), `--logged-in`, `--header=<name:value>` (repeatable), `--live`, `--format=table|json`.
+- `explain <url>` with `--method`, `--cookie=<name>` (repeatable), `--logged-in`, `--header=<header>` in `name:value` form (repeatable), `--live`, `--format=table|json`.
 - `config` prints the effective settings and the TTL table, with the source of each value.
 - `nginx` prints the matching nginx maps and location fragment.
 - `cloudflare` prints the matching cache rule expression and settings.

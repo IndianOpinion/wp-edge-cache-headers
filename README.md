@@ -235,13 +235,15 @@ A filter that throws makes the response PRIVATE with reason `error`. A filter th
 ## WP-CLI
 
 ```text
-wp edge-cache explain <url> [--method=<m>] [--cookie=<names>] [--logged-in] [--header=<name:value>] [--live] [--format=table|json]
+wp edge-cache explain <url> [--method=<m>] [--cookie=<names>] [--logged-in] [--header=<header>] [--live] [--format=table|json]
 wp edge-cache config
 wp edge-cache nginx
 wp edge-cache cloudflare
 wp edge-cache token
 wp edge-cache suggest-rate [--days=7] [--post-type=post] [--apply]
 ```
+
+`--header` takes one request header in `name:value` form, for example `--header='Authorization: Bearer x'`.
 
 `explain` exits 0 when the decision was shown (and, with `--live`, matched), 1 on a live mismatch, 2 on an error such as a URL on a foreign host. If the live request cannot be made (some hosts block loopback requests), it falls back to the simulation and says so.
 

@@ -43,8 +43,8 @@ final class Command
      * [--logged-in]
      * : Simulate a logged-in visitor.
      *
-     * [--header=<name:value>]
-     * : Request header to simulate, for example "Authorization: Bearer x".
+     * [--header=<header>]
+     * : Request header to simulate, as name:value, for example "Authorization: Bearer x".
      *
      * [--live]
      * : Also send a real HEAD request with a one-time debug token and compare.
