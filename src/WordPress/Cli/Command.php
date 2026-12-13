@@ -139,6 +139,7 @@ final class Command
      */
     public function config(array $args, array $assoc): void
     {
+        self::refuseParameters($args, $assoc);
         $plugin = Plugin::instance();
         $settings = $plugin->settings();
         $policy = $plugin->policy();
@@ -185,6 +186,7 @@ final class Command
      */
     public function nginx(array $args, array $assoc): void
     {
+        self::refuseParameters($args, $assoc);
         $base = rtrim((string) parse_url(home_url('/'), PHP_URL_PATH), '/');
         $subdirectory = is_multisite() && !is_subdomain_install();
         \WP_CLI::line((new NginxGenerator())->generate(Plugin::instance()->policy(), $base, $subdirectory, Plugin::VERSION));
@@ -198,6 +200,7 @@ final class Command
      */
     public function cloudflare(array $args, array $assoc): void
     {
+        self::refuseParameters($args, $assoc);
         $hosts = [strtolower((string) parse_url(home_url('/'), PHP_URL_HOST))];
         if (is_multisite()) {
             $domains = get_sites(['fields' => 'ids', 'number' => 0]);
@@ -215,11 +218,15 @@ final class Command
     /**
      * Rotate the debug token. The new token is shown once and stored only as a hash.
      *
+     * Takes no options and has no dry run: any flag is an error and nothing
+     * is rotated.
+     *
      * @param list<string> $args
      * @param array<string, mixed> $assoc
      */
     public function token(array $args, array $assoc): void
     {
+        self::refuseParameters($args, $assoc);
         if (defined(Settings::CONST_DEBUG_TOKEN)) {
             \WP_CLI::error('The debug token is set by the ' . Settings::CONST_DEBUG_TOKEN . ' constant; change it in wp-config.php.');
             return;
@@ -298,6 +305,31 @@ final class Command
             update_option(Settings::OPTION, $raw, true);
             Plugin::instance()->reset();
             \WP_CLI::success('Saved.');
+        }
+    }
+
+    /**
+     * Ends a subcommand that takes nothing when it is given something.
+     *
+     * WP-CLI checks parameters only against a synopsis, and a subcommand with
+     * no options has none, so it would run and ignore a mistyped flag: for
+     * `token`, a `--dry-run` would rotate the token. Worded as WP-CLI words
+     * its own parameter errors.
+     *
+     * @param list<string> $args
+     * @param array<string, mixed> $assoc
+     */
+    private static function refuseParameters(array $args, array $assoc): void
+    {
+        $errors = [];
+        foreach (array_keys($assoc) as $name) {
+            $errors[] = sprintf('unknown --%s parameter', $name);
+        }
+        if ($args !== []) {
+            $errors[] = 'Too many positional arguments: ' . implode(' ', $args);
+        }
+        if ($errors !== []) {
+            \WP_CLI::error("Parameter errors:\n " . implode("\n ", $errors));
         }
     }
 
